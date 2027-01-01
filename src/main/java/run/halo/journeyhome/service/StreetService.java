@@ -26,9 +26,9 @@ import run.halo.journeyhome.dto.StreetVo;
 @RequiredArgsConstructor
 public class StreetService {
 
-    /** 未配置分类时的默认街道（用户博客的四个核心分类） */
+    /** 未配置分类时的默认街道（用户博客的四个核心分类，2026-11 分类重整后） */
     static final List<String> DEFAULT_CATEGORY_SLUGS =
-        List.of("coding-share", "personal", "algorithm-record", "llm");
+        List.of("java-backend", "llm", "self-hosted", "chrome");
     private static final int CATEGORY_MAX = 8;
     private static final int CATEGORY_POST_LIMIT = 5;
     private static final int EXCERPT_MAX_CHARS = 160;

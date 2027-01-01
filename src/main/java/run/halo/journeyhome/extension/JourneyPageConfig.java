@@ -90,7 +90,7 @@ public class JourneyPageConfig extends AbstractExtension {
         @Schema(minimum = "4", maximum = "12")
         private Integer postCount = 6;
 
-        /** 分类建筑对应的分类 slug（按顺序渲染；为空时自动取文章数前 2，最多 4 个） */
+        /** 分类建筑对应的分类 slug（按顺序渲染；为空时取 StreetService 的四个默认核心分类） */
         @Schema
         private List<String> categorySlugs = new ArrayList<>();
     }
