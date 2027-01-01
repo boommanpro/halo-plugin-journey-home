@@ -61,3 +61,39 @@ test('signName 按视觉宽度截断长标题', () => {
   assert.equal(signName('DGX Spark 4 Review'), 'DGX Spark 4 Re…');
   assert.equal(signName('短'), '短');
 });
+
+test('normalizeStreet 只放行安全链接（站内路径/锚点/http(s)），危险协议丢弃为无链接', () => {
+  const mainUrl = url => normalizeStreet({
+    main: { title: '关于我', subtitle: '', summary: '', url },
+    categories: [],
+    totalPosts: 0,
+  }).main.url;
+  assert.equal(mainUrl('/posts/x'), '/posts/x');
+  assert.equal(mainUrl('#top'), '#top');
+  assert.equal(mainUrl('https://ok'), 'https://ok');
+  assert.equal(mainUrl('HTTP://ok'), 'HTTP://ok');
+  // javascript:/data:/vbscript: 及带前导空格的变体全部丢弃
+  assert.equal(mainUrl('javascript:alert(1)'), '');
+  assert.equal(mainUrl('JavaScript:alert(1)'), '');
+  assert.equal(mainUrl('data:text/html,<b>x</b>'), '');
+  assert.equal(mainUrl('vbscript:msgbox'), '');
+  assert.equal(mainUrl(' javascript:alert(1)'), '');
+});
+
+test('normalizeStreet 过滤分类文章里的危险链接', () => {
+  const streetData = normalizeStreet({
+    main: { title: '关于我', subtitle: '', summary: '', url: '/about' },
+    categories: [
+      {
+        title: '编程分享', subtitle: '', summary: '', url: '/categories/coding-share',
+        posts: [
+          { title: '好文章', url: '/post/ok', date: '2026-12' },
+          { title: '坏文章', url: 'javascript:alert(1)', date: '' },
+        ],
+      },
+    ],
+    totalPosts: 1,
+  });
+  assert.equal(streetData.categories[0].posts.length, 1);
+  assert.equal(streetData.categories[0].posts[0].url, '/post/ok');
+});

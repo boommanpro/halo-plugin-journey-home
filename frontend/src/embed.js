@@ -1,6 +1,6 @@
 import './style.css';
 import { createScene } from './scene.js';
-import { buildStations, loadJourney } from './data.js';
+import { buildStations, loadJourney, safeUrl } from './data.js';
 
 const root = document.querySelector('#journey-street');
 
@@ -66,7 +66,7 @@ function mount(app) {
     content.classList.add('category-posts');
     content.append(...(station.posts || []).map(post => {
       const item = document.createElement('a');
-      item.href = post.url;
+      item.href = safeUrl(post.url);
       item.target = '_blank';
       item.rel = 'noopener';
       const strong = document.createElement('strong');
@@ -79,9 +79,10 @@ function mount(app) {
       item.append(strong, date, arrow);
       return item;
     }));
-    if (station.url) {
+    const href = safeUrl(station.url);
+    if (href) {
       link.textContent = LINK_LABELS[station.kind] || '查看详情 ↗';
-      link.href = station.url;
+      link.href = href;
       link.hidden = false;
     } else {
       link.hidden = true;

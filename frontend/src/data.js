@@ -1,5 +1,13 @@
 export const text = (value, fallback = '') => typeof value === 'string' && value.trim() ? value : fallback;
 
+const SAFE_URL_PATTERN = /^(\/|#|https?:\/\/)/i;
+
+/** 安全链接：仅放行站内相对路径、# 锚点与 http(s)，其余（javascript:/data: 等）返回空串 */
+export const safeUrl = value => {
+  const url = text(value);
+  return url && SAFE_URL_PATTERN.test(url) ? url : '';
+};
+
 export function normalizeConfig(value) {
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('配置格式错误');
   return {
@@ -20,7 +28,7 @@ function normalizeBuilding(value) {
     title: text(value.title, '未命名'),
     subtitle: text(value.subtitle),
     summary: text(value.summary),
-    url: text(value.url),
+    url: safeUrl(value.url),
   };
 }
 
@@ -30,7 +38,7 @@ function normalizeCategory(value) {
     ...building,
     posts: Array.isArray(value?.posts) ? value.posts.map(post => ({
       title: text(post?.title, '未命名文章'),
-      url: text(post?.url),
+      url: safeUrl(post?.url),
       date: text(post?.date),
     })).filter(post => post.url) : [],
   };

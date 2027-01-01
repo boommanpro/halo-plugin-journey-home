@@ -31,6 +31,7 @@ public class JourneyConfigService {
         if (spec == null) {
             return Mono.error(new ServerWebInputException("spec is required"));
         }
+        JourneyConfigValidator.validate(spec);
         return client.fetch(JourneyPageConfig.class, JourneyPageConfig.SINGLETON_NAME)
             .flatMap(existing -> {
                 existing.setSpec(spec);
